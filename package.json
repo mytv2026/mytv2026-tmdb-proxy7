@@ -1,0 +1,19 @@
+{
+  "name": "tmdb-proxy7",
+  "version": "2.0.0",
+  "private": true,
+  "description": "TMDB API + 图片代理，支持 Cloudflare Workers 与 Vercel 双平台部署",
+  "scripts": {
+    "dev:worker": "wrangler dev worker/src/index.js",
+    "deploy:worker": "wrangler deploy",
+    "dev:vercel": "vercel dev",
+    "test": "node --test scripts/test.mjs",
+    "health": "node scripts/health-check.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

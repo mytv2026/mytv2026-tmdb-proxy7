@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 语法检查
+        run: |
+          node --check api/index.js
+          node --check worker/src/index.js
+      - name: 单元测试
+        run: node --test scripts/test.mjs
+      - name: 线上健康检查（仅 main 分支，失败不阻断）
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node scripts/health-check.mjs

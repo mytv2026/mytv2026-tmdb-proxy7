@@ -1,0 +1,13 @@
+name = "green-bird-e9d1"
+main = "worker/src/index.js"
+compatibility_date = "2025-01-01"
+
+# 一个 Worker 同时服务 API 与图片；img27.icu 用另一个路由指向同一个 Worker 即可。
+# 自定义域名（在 Cloudflare 后台绑过一次之后，这里改成 routes 方式部署）
+routes = [
+  { pattern = "m2027.icu/*", zone_name = "m2027.icu" },
+  { pattern = "img27.icu/*", zone_name = "img27.icu" }
+]
+
+[observability]
+enabled = true
