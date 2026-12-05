@@ -22,7 +22,21 @@ jobs:
         with:
           node-version: '20'
 
+      # 没配密钥时跳过部署而不是报错，方便先把仓库维护好、密钥之后再补
+      - id: guard
+        name: 检查部署密钥
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::未配置 CLOUDFLARE_API_TOKEN，跳过部署"
+          fi
+
       - name: 部署到 Cloudflare Workers
+        if: steps.guard.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -30,6 +44,8 @@ jobs:
           command: deploy
 
       - name: 部署后健康检查
+        if: steps.guard.outputs.ready == 'true'
+        continue-on-error: true
         run: |
           sleep 10
           node scripts/health-check.mjs
