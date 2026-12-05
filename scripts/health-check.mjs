@@ -15,7 +15,7 @@ const TARGETS = [
   { name: 'img-home', url: 'https://img27.icu/', expect: (r) => r.status === 200 },
   {
     name: 'img-poster',
-    url: 'https://img27.icu/t/p/w500/kqjL17yufvn9OVLyXYpvtyrFfak.jpg',
+    url: 'https://img27.icu/t/p/w500/c6OLXfKAk5BKeR6broC8pYiCquX.jpg',
     expect: (r) => r.status === 200 && (r.headers.get('content-type') || '').startsWith('image/'),
   },
 ];
