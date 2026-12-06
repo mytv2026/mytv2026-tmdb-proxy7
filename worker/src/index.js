@@ -22,6 +22,13 @@ const BASE_HEADERS = {
   'access-control-allow-methods': 'GET, HEAD, OPTIONS',
 };
 
+/** 密钥：线上 Worker 的 Secret 名是 TMDB_API_KEYS（可能是逗号分隔的多把），也兼容 TMDB_API_KEY */
+function pickKey(env) {
+  const raw = env.TMDB_API_KEY || env.TMDB_API_KEYS || '';
+  const keys = String(raw).split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
+  return keys.length ? keys[0] : '';
+}
+
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -71,7 +78,8 @@ export default {
     const { path, kind } = normalizePath(url.pathname);
     const isImage = kind === 'image';
 
-    if (!isImage && !env.TMDB_API_KEY) {
+    const apiKey = pickKey(env);
+    if (!isImage && !apiKey) {
       return json({ error: 'TMDB_API_KEY not set' }, 500);
     }
 
@@ -85,7 +93,7 @@ export default {
         if (key === 'api_key') continue;
         target.searchParams.set(key, value);
       }
-      target.searchParams.set('api_key', env.TMDB_API_KEY);
+      target.searchParams.set('api_key', apiKey);
     }
 
     const cacheKeyUrl = new URL(target.toString());
