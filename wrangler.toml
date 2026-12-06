@@ -3,11 +3,9 @@ main = "worker/src/index.js"
 compatibility_date = "2025-01-01"
 
 # 一个 Worker 同时服务 API 与图片；img27.icu 用另一个路由指向同一个 Worker 即可。
-# 自定义域名（在 Cloudflare 后台绑过一次之后，这里改成 routes 方式部署）
-routes = [
-  { pattern = "m2027.icu/*", zone_name = "m2027.icu" },
-  { pattern = "img27.icu/*", zone_name = "img27.icu" }
-]
+# 路由/自定义域名已在 Cloudflare 后台绑好，这里不再声明 routes，
+# 因为当前 API Token 没有 Workers Routes 权限，写了会让部署在最后一步报错。
+# 需要改路由请到 Cloudflare 后台 → Workers → green-bird-e9d1 → 设置 → 路由。
 
 [observability]
 enabled = true
