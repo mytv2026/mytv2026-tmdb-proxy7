@@ -21,8 +21,13 @@ const TARGETS = [
 ];
 
 const TIMEOUT_MS = 12000;
+// 网络抖动（连接被重置、偶发 5xx）不该直接报警，失败后再试一次
+const RETRY_DELAY_MS = 1500;
+const MAX_ATTEMPTS = 2;
 
-async function checkOne({ name, url, expect }) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function attemptOnce({ name, url, expect }) {
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -46,13 +51,25 @@ async function checkOne({ name, url, expect }) {
   }
 }
 
+async function checkOne(target) {
+  let result;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    result = await attemptOnce(target);
+    result.attempts = attempt;
+    if (result.ok) return result;
+    if (attempt < MAX_ATTEMPTS) await sleep(RETRY_DELAY_MS);
+  }
+  return result;
+}
+
 const results = await Promise.all(TARGETS.map(checkOne));
 
 const pad = (s, n) => String(s).padEnd(n);
 for (const r of results) {
   const flag = r.ok ? 'OK  ' : 'FAIL';
+  const note = r.attempts > 1 ? ` (第 ${r.attempts} 次成功)` : '';
   console.log(
-    `${flag} ${pad(r.name, 14)} ${pad(r.status, 4)} ${pad(r.ms + 'ms', 8)} ${pad(r.type, 30)} ${r.url}`
+    `${flag} ${pad(r.name, 14)} ${pad(r.status, 4)} ${pad(r.ms + 'ms', 8)} ${pad(r.type, 30)} ${r.url}${note}`
   );
 }
 
